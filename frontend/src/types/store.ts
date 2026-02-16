@@ -5,6 +5,10 @@ export interface AuthState {
     user: User | null
     loading: boolean
 
+    setAccessToken: (accessToken: string) => void
+
+    clearState: () => void
+
     signUp: (
         username: string,
         firstName: string,
@@ -18,9 +22,9 @@ export interface AuthState {
         password: string
     ) => Promise<void>
 
-    clearState: () => void
-
     signOut: () => Promise<void>
 
     fetchMe: () => Promise<void>
+
+    refresh: () => Promise<void>
 }

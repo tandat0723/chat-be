@@ -8,6 +8,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     user: null,
     loading: false,
 
+    setAccessToken: (accessToken) => {
+        set({ accessToken })
+    },
+
     clearState: () => {
         set({ accessToken: null, user: null, loading: false })
     },
@@ -31,11 +35,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     signIn: async (username, password) => {
         try {
             set({ loading: true })
+
             const { accessToken } = await authService.signIn(username, password)
-            set({ accessToken })
+            get().setAccessToken(accessToken)
 
             await get().fetchMe()
-            toast.success('Đăng nhập thành công!')
+            toast.success('Chào mừng bạn quay lại với Mess 😊')
         } catch (error) {
             console.error(error)
             toast.error('Đăng nhập không thành công!')
@@ -51,14 +56,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             toast.success('Đăng xuất thành công!')
         } catch (error) {
             console.error(error)
-            toast.error('Lỗi đăng xuất')
+            toast.error('Lỗi đăng xuất. Hãy thử lại!')
         }
     },
 
     fetchMe: async () => {
         try {
             set({ loading: true })
-            const user = await authService.fecthMe()
+
+            const user = await authService.fetchMe()
             set({ user })
         } catch (error) {
             console.error(error)
@@ -69,4 +75,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
     },
 
+    refresh: async () => {
+        try {
+            set({ loading: true })
+            const { user, fetchMe, setAccessToken } = get()
+            const accessToken = await authService.refresh()
+
+            setAccessToken(accessToken)
+
+            if (!user) {
+                await fetchMe()
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error('Phiên bản đăng nhập đã hết hạn. Vui lòng đăng nhập lại!')
+            get().clearState()
+        } finally {
+            set({ loading: false })
+        }
+    },
 }))
